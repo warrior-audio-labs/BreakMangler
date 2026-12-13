@@ -1,0 +1,27 @@
+{
+  "slug": "BreakMangler",
+  "name": "Break Mangler",
+  "version": "2.0.0",
+  "license": "GPL-3.0-or-later",
+  "brand": "Warrior Audio Labs",
+  "author": "Warrior Audio Labs",
+  "authorEmail": "",
+  "authorUrl": "https://github.com/warrior-audio-labs",
+  "pluginUrl": "https://github.com/warrior-audio-labs/BreakMangler",
+  "manualUrl": "https://github.com/warrior-audio-labs/BreakMangler",
+  "sourceUrl": "https://github.com/warrior-audio-labs/BreakMangler",
+  "donateUrl": "",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "BreakMangler",
+      "name": "Break Mangler",
+      "description": "8-slot break slicer/mangler with recording, slicing, pattern banks, and CV modulation.",
+      "tags": [
+        "Sampler",
+        "Sequencer",
+        "Recording"
+      ]
+    }
+  ]
+}

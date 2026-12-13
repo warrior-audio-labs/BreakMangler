@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="274.32mm" height="128.5mm" viewBox="0 0 274.32 128.5">
+  <rect width="274.32" height="128.5" fill="#202226"/>
+  <rect x="0.5" y="0.5" width="273.32" height="127.5" fill="none" stroke="#666" stroke-width="0.5"/>
+  <text x="137.16" y="7" font-family="Arial, sans-serif" font-size="5" fill="#f0f0f0" text-anchor="middle">BREAK MANGLER</text>
+  <text x="8" y="16" font-family="Arial, sans-serif" font-size="1.7" fill="#bbb" text-anchor="middle">AUDIO</text>
+  <text x="18" y="16" font-family="Arial, sans-serif" font-size="1.7" fill="#bbb" text-anchor="middle">CLK</text>
+  <text x="28" y="16" font-family="Arial, sans-serif" font-size="1.7" fill="#bbb" text-anchor="middle">GATE</text>
+  <text x="38" y="16" font-family="Arial, sans-serif" font-size="1.7" fill="#bbb" text-anchor="middle">PITCH</text>
+  <text x="48" y="16" font-family="Arial, sans-serif" font-size="1.7" fill="#bbb" text-anchor="middle">CV1</text>
+  <text x="58" y="16" font-family="Arial, sans-serif" font-size="1.7" fill="#bbb" text-anchor="middle">CV2</text>
+  <text x="68" y="16" font-family="Arial, sans-serif" font-size="1.7" fill="#bbb" text-anchor="middle">CV3</text>
+  <text x="78" y="16" font-family="Arial, sans-serif" font-size="1.7" fill="#bbb" text-anchor="middle">CV4</text>
+  <text x="8" y="31" font-family="Arial, sans-serif" font-size="1.6" fill="#bbb" text-anchor="middle">SYNC</text>
+  <text x="18" y="31" font-family="Arial, sans-serif" font-size="1.6" fill="#bbb" text-anchor="middle">LOOP</text>
+  <text x="28" y="31" font-family="Arial, sans-serif" font-size="1.6" fill="#bbb" text-anchor="middle">OVRDB</text>
+  <text x="38" y="31" font-family="Arial, sans-serif" font-size="1.6" fill="#bbb" text-anchor="middle">MON</text>
+  <text x="48" y="31" font-family="Arial, sans-serif" font-size="1.6" fill="#bbb" text-anchor="middle">THRSH</text>
+  <text x="58" y="31" font-family="Arial, sans-serif" font-size="1.6" fill="#bbb" text-anchor="middle">TRANS</text>
+  <text x="68" y="31" font-family="Arial, sans-serif" font-size="1.6" fill="#bbb" text-anchor="middle">CLEAR</text>
+  <text x="8" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">SPD</text>
+  <text x="16" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">PITCH</text>
+  <text x="24" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">VOL</text>
+  <text x="32" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">PAN</text>
+  <text x="40" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">SLICES</text>
+  <text x="48" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">START</text>
+  <text x="56" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">END</text>
+  <text x="64" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">XFADE</text>
+  <text x="72" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">PLEN</text>
+  <text x="80" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">BANK</text>
+  <text x="88" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">PATT</text>
+  <text x="96" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">MODE</text>
+  <text x="104" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">REV</text>
+  <text x="110" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">LOOP</text>
+  <text x="116" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">LINK</text>
+  <text x="122" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">MUTE</text>
+  <text x="130" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">REC</text>
+  <text x="136" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">PLAY</text>
+  <text x="142" y="45" font-family="Arial, sans-serif" font-size="1.4" fill="#bbb" text-anchor="middle">STOP</text>
+  <text x="152" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">SPD CV</text>
+  <text x="160" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">PTCH CV</text>
+  <text x="168" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">VOL CV</text>
+  <text x="176" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">PAN CV</text>
+  <text x="184" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">SLC CV</text>
+  <text x="192" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">STR CV</text>
+  <text x="200" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">END CV</text>
+  <text x="208" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">XFD CV</text>
+  <text x="216" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">REV CV</text>
+  <text x="224" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">LOOP CV</text>
+  <text x="232" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">MUTE CV</text>
+  <text x="240" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">PLEN CV</text>
+  <text x="248" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">BNK CV</text>
+  <text x="256" y="45" font-family="Arial, sans-serif" font-size="1.3" fill="#9ad" text-anchor="middle">PAT CV</text>
+  <text x="266" y="45" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">OUT</text>
+  <text x="2" y="52.0" font-family="Arial, sans-serif" font-size="1.8" fill="#aaa">S1</text>
+  <text x="2" y="61.2" font-family="Arial, sans-serif" font-size="1.8" fill="#aaa">S2</text>
+  <text x="2" y="70.4" font-family="Arial, sans-serif" font-size="1.8" fill="#aaa">S3</text>
+  <text x="2" y="79.6" font-family="Arial, sans-serif" font-size="1.8" fill="#aaa">S4</text>
+  <text x="2" y="88.8" font-family="Arial, sans-serif" font-size="1.8" fill="#aaa">S5</text>
+  <text x="2" y="98.0" font-family="Arial, sans-serif" font-size="1.8" fill="#aaa">S6</text>
+  <text x="2" y="107.19999999999999" font-family="Arial, sans-serif" font-size="1.8" fill="#aaa">S7</text>
+  <text x="2" y="116.39999999999999" font-family="Arial, sans-serif" font-size="1.8" fill="#aaa">S8</text>
+  <text x="8" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">SLOT</text>
+  <text x="18" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">BANK</text>
+  <text x="28" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">PATT</text>
+  <text x="38" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">STEP</text>
+  <text x="48" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">SLICE</text>
+  <text x="58" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">PITCH</text>
+  <text x="68" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">VOL</text>
+  <text x="78" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">REV</text>
+  <text x="88" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">REP</text>
+  <text x="98" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">PROB</text>
+  <text x="108" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">MUTE</text>
+  <text x="118" y="121" font-family="Arial, sans-serif" font-size="1.5" fill="#bbb" text-anchor="middle">APPLY</text>
+  <text x="248" y="121" font-family="Arial, sans-serif" font-size="2.0" fill="#ccc" text-anchor="middle">MIX L</text>
+  <text x="256" y="121" font-family="Arial, sans-serif" font-size="2.0" fill="#ccc" text-anchor="middle">MIX R</text>
+  <text x="266" y="121" font-family="Arial, sans-serif" font-size="2.0" fill="#ccc" text-anchor="middle">GATE</text>
+  <text x="137.16" y="125" font-family="Arial, sans-serif" font-size="2.0" fill="#888" text-anchor="middle">Warrior Audio Labs</text>
+</svg>
