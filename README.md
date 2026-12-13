@@ -1,10 +1,6 @@
 # Break Mangler
 
-<!-- OWNER DESCRIPTION TEXT GOES HERE: the module owner will type/paste the
-     description of what this module is. The agent replaces this comment block
-     with that verbatim text. Everything below is written by the agent. -->
-
-_Placeholder — module description to be supplied by the owner._
+This is Break Mangler. A plugin for VCV Rack It is a multi slot sampler dedicated to the creation of various breaks. And weird electronic processing of other samples and loops. I made it initially because I wanted a way to process jungle breaks in VCV Rack, but it became so much more. It was vibe-coded with AI, open code specifically. I am not a software developer and do not claim to be. If you are a user, feel free to enjoy the plugin, and if you are a developer and feel that you can contribute to the development of this plugin in a meaningful way, then feel free to submit your contributions.
 
 An accessible 8-slot break slicer and mangler for VCV Rack, built
 RackAccess-first. Each slot loads a sample (or records live audio), slices it
