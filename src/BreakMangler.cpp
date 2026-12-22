@@ -2,12 +2,29 @@
 #include "Sample.hpp"
 #include "ClipboardPath.hpp"
 #include <osdialog.h>
+#include <patch.hpp>
 #include <vector>
 #include <array>
 #include <algorithm>
 #include <cmath>
 #include <mutex>
 #include <atomic>
+#include <fstream>
+#include <cstdint>
+#include <cstdio>
+
+static std::string bmBasename(const std::string& path) { std::size_t slash = path.find_last_of("/\\"); return (slash == std::string::npos) ? path : path.substr(slash + 1); }
+static bool bmFileExists(const std::string& path) { return !path.empty() && system::isFile(path); }
+static uint64_t bmFnv1a64(const std::string& s) { uint64_t h = 1469598103934665603ULL; for (unsigned char c : s) { h ^= (uint64_t)c; h *= 1099511628211ULL; } return h; }
+static std::string bmShortHash(const std::string& s) { char buf[16]; std::snprintf(buf, sizeof(buf), "%06x", (unsigned)(bmFnv1a64(s)&0xFFFFFFULL)); return std::string(buf); }
+static bool bmCopyFile(const std::string& src, const std::string& dst) {
+	if (src.empty() || dst.empty() || src == dst) return false;
+	std::ifstream in(src, std::ios::binary); if (!in) return false;
+	std::ofstream out(dst, std::ios::binary | std::ios::trunc); if (!out) return false;
+	char buf[32768]; while (in) { in.read(buf, sizeof(buf)); std::streamsize n = in.gcount(); if (n>0){ out.write(buf,n); if(!out) return false; } }
+	out.flush(); return (bool)out;
+}
+static std::string bmPatchDir() { if (!APP || !APP->patch) return std::string(); std::string patchPath = APP->patch->path; if (patchPath.empty()) return std::string(); return system::getDirectory(patchPath); }
 
 struct BreakMangler : Module {
 	static constexpr int NUM_SLOTS = 8;
@@ -39,6 +56,7 @@ struct BreakMangler : Module {
 		std::vector<float> recBuffer;         // recorded/working buffer
 		std::string sampleName = "Empty";
 		std::string samplePath;
+		std::string sampleRelativePath;
 		// playback
 		double phase = 0.0;
 		int currentStep = 0;
@@ -321,7 +339,8 @@ struct BreakMangler : Module {
 		if (i<0||i>=NUM_SLOTS) return;
 		slots[i].buffer = buf;
 		slots[i].recBuffer = buf->left; // mono working buffer
-		slots[i].samplePath = buf->path;
+		slots[i].samplePath = buf->path.empty() ? path : buf->path;
+		slots[i].sampleRelativePath.clear();
 		slots[i].sampleName = buf->name;
 		slots[i].playing = true;
 		slots[i].phase = 0.0;
@@ -462,6 +481,7 @@ struct BreakMangler : Module {
 					slots[i].recBuffer.clear();
 					slots[i].sampleName = string::f("Recording Slot %d", i+1);
 					slots[i].samplePath.clear();
+					slots[i].sampleRelativePath.clear();
 				} else if (wasRecording) {
 					// finalize recording
 					slots[i].armed = false;
@@ -680,6 +700,39 @@ struct BreakMangler : Module {
 		outputs[GATE_OUT_OUTPUT].setVoltage(sliceGatePulse.process(args.sampleTime) ? 10.f : 0.f);
 	}
 
+	void ensurePortableSamplePathsForSaveLocked() {
+		const std::string patchDir = bmPatchDir();
+		if (patchDir.empty()) return;
+		const std::string samplesDir = system::join(patchDir, "Samples");
+		system::createDirectories(samplesDir);
+		for (int i = 0; i < NUM_SLOTS; i++) {
+			std::string source = slots[i].samplePath;
+			if (source.empty() && slots[i].buffer && slots[i].buffer->loaded() && !slots[i].buffer->path.empty()) source = slots[i].buffer->path;
+			if (source.empty() && !slots[i].sampleRelativePath.empty()) {
+				std::string resolved = system::join(patchDir, slots[i].sampleRelativePath);
+				if (bmFileExists(resolved)) source = resolved;
+			}
+			if (source.empty()) continue;
+			std::string samplesPrefix = samplesDir + "/";
+			if (source.rfind(samplesPrefix, 0) == 0) {
+				slots[i].sampleRelativePath = std::string("Samples/") + source.substr(samplesPrefix.size());
+				if (slots[i].samplePath.empty()) slots[i].samplePath = source;
+				continue;
+			}
+			if (!bmFileExists(source)) { if (slots[i].samplePath.empty()) slots[i].samplePath = source; continue; }
+			std::string base = bmBasename(source); if (base.empty()) base = string::f("slot_%02d.wav", i + 1);
+			std::string destBase = base; std::string dest = system::join(samplesDir, destBase);
+			if (bmFileExists(dest) && dest != source) {
+				std::size_t dot = base.find_last_of('.'); std::string stem = (dot == std::string::npos) ? base : base.substr(0, dot); std::string ext = (dot == std::string::npos) ? std::string() : base.substr(dot);
+				destBase = stem + "__" + bmShortHash(source) + ext; dest = system::join(samplesDir, destBase);
+				if (bmFileExists(dest) && dest != source) { destBase = stem + "__" + bmShortHash(source) + string::f("_s%02d", i + 1) + ext; dest = system::join(samplesDir, destBase); }
+			}
+			bool ok = bmFileExists(dest) || bmCopyFile(source, dest);
+			if (ok) { slots[i].sampleRelativePath = std::string("Samples/") + destBase; if (slots[i].samplePath.empty()) slots[i].samplePath = source; }
+			else { if (slots[i].samplePath.empty()) slots[i].samplePath = source; }
+		}
+	}
+
 	// persistence
 	json_t* dataToJson() override {
 		std::unique_lock<std::mutex> lock(stateMutex, std::try_to_lock);
@@ -687,11 +740,13 @@ struct BreakMangler : Module {
 			// Don't block UI thread; autosave can retry later.
 			return json_object();
 		}
+		ensurePortableSamplePathsForSaveLocked();
 		json_t* root = json_object();
 		json_t* slotsJ = json_array();
 		for (int i=0;i<NUM_SLOTS;i++) {
 			json_t* sJ = json_object();
 			json_object_set_new(sJ, "samplePath", slots[i].samplePath.empty()?json_null():json_string(slots[i].samplePath.c_str()));
+			json_object_set_new(sJ, "sampleRelativePath", slots[i].sampleRelativePath.empty()?json_string(""):json_string(slots[i].sampleRelativePath.c_str()));
 			json_object_set_new(sJ, "sliceCount", json_integer(slots[i].sliceCount));
 			json_object_set_new(sJ, "patternStepCount", json_integer(slots[i].patternStepCount));
 			json_t* banksJ = json_array();
@@ -724,22 +779,40 @@ struct BreakMangler : Module {
 	void dataFromJson(json_t* root) override {
 		if (!root) return;
 		// Load sample paths outside lock
-		struct PendingLoad { int slot; std::string path; };
+		struct PendingLoad { int slot; std::string absPath; std::string relPath; };
 		std::vector<PendingLoad> loads;
 		json_t* slotsJ = json_object_get(root, "slots");
 		if (!json_is_array(slotsJ)) return;
 		size_t n = std::min((size_t)NUM_SLOTS, json_array_size(slotsJ));
+		const std::string patchDir = bmPatchDir();
 		for (size_t i=0;i<n;i++) {
 			json_t* sJ = json_array_get(slotsJ,i);
+			std::string absPath; std::string relPath;
 			json_t* pth = json_object_get(sJ,"samplePath");
-			if (pth && json_is_string(pth)) { const char* p=json_string_value(pth); if(p&&*p) loads.push_back({(int)i, p}); }
+			if (pth && json_is_string(pth)) { const char* p=json_string_value(pth); if(p&&*p) absPath = p; }
+			json_t* rpJ = json_object_get(sJ,"sampleRelativePath");
+			if (rpJ && json_is_string(rpJ)) { const char* rp=json_string_value(rpJ); if(rp&&*rp) relPath = rp; }
+			if (!absPath.empty() || !relPath.empty()) loads.push_back({(int)i, absPath, relPath});
 		}
-		// Preload buffers
-		struct LoadedBuf { int slot; std::shared_ptr<SampleBuffer> buf; };
+		// Preload buffers (relative first, absolute fallback)
+		struct LoadedBuf { int slot; std::shared_ptr<SampleBuffer> buf; std::string absPath; std::string relPath; };
 		std::vector<LoadedBuf> loaded;
 		for (auto& pl : loads) {
-			auto buf = SampleBuffer::load(pl.path);
-			if (buf && buf->loaded()) loaded.push_back({pl.slot, buf});
+			std::vector<std::string> candidates;
+			if (!pl.relPath.empty() && !patchDir.empty()) candidates.push_back(system::join(patchDir, pl.relPath));
+			if (!pl.absPath.empty()) candidates.push_back(pl.absPath);
+			for (size_t ci = 0; ci < candidates.size(); ci++) {
+				const std::string& cand = candidates[ci];
+				if (cand.empty()) continue;
+				bool dup = false; for (size_t cj = 0; cj < ci; cj++) { if (candidates[cj] == cand) { dup = true; break; } }
+				if (dup) continue;
+				auto buf = SampleBuffer::load(cand);
+				if (buf && buf->loaded()) { loaded.push_back({pl.slot, buf, pl.absPath, pl.relPath}); break; }
+			}
+			// If not loaded, keep paths so missing state is recoverable.
+			if (std::none_of(loaded.begin(), loaded.end(), [&](const LoadedBuf& b){ return b.slot == pl.slot; })) {
+				loaded.push_back({pl.slot, nullptr, pl.absPath, pl.relPath});
+			}
 		}
 		std::lock_guard<std::mutex> lock(stateMutex);
 		for (size_t i=0;i<n;i++) {
@@ -775,14 +848,25 @@ struct BreakMangler : Module {
 			recalcSlices((int)i);
 		}
 		for (auto& lb : loaded) {
-			slots[lb.slot].buffer = lb.buf;
-			slots[lb.slot].recBuffer = lb.buf->left;
-			slots[lb.slot].samplePath = lb.buf->path;
-			slots[lb.slot].sampleName = lb.buf->name;
-			slots[lb.slot].playing = true;
-			slots[lb.slot].phase = 0.0;
-			slots[lb.slot].currentStep = 0;
-			recalcSlices(lb.slot);
+			if (lb.buf && lb.buf->loaded()) {
+				slots[lb.slot].buffer = lb.buf;
+				slots[lb.slot].recBuffer = lb.buf->left;
+				slots[lb.slot].samplePath = lb.absPath.empty() ? lb.buf->path : lb.absPath;
+				slots[lb.slot].sampleRelativePath = lb.relPath;
+				slots[lb.slot].sampleName = lb.buf->name;
+				slots[lb.slot].playing = true;
+				slots[lb.slot].phase = 0.0;
+				slots[lb.slot].currentStep = 0;
+				recalcSlices(lb.slot);
+			} else {
+				// Missing file: retain paths for recovery, keep slot empty.
+				slots[lb.slot].buffer.reset();
+				slots[lb.slot].recBuffer.clear();
+				slots[lb.slot].samplePath = lb.absPath;
+				slots[lb.slot].sampleRelativePath = lb.relPath;
+				slots[lb.slot].sampleName = "Empty";
+				slots[lb.slot].playing = false;
+			}
 		}
 	}
 };
@@ -900,7 +984,7 @@ struct BreakManglerWidget : ModuleWidget {
 			}));
 			menu->addChild(createMenuItem(string::f("Slot %02d: Clear sample", i+1), "", [=]() {
 				std::lock_guard<std::mutex> lock(module->stateMutex);
-				module->slots[slot].buffer.reset(); module->slots[slot].recBuffer.clear(); module->slots[slot].sampleName="Empty"; module->slots[slot].samplePath.clear(); module->slots[slot].playing=false;
+				module->slots[slot].buffer.reset(); module->slots[slot].recBuffer.clear(); module->slots[slot].sampleName="Empty"; module->slots[slot].samplePath.clear(); module->slots[slot].sampleRelativePath.clear(); module->slots[slot].playing=false;
 			}));
 		}
 		menu->addChild(new MenuSeparator);
